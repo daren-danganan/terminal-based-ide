@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# The shell that opens inside Neovim: your own, with your own environment.
+eval "${NV_OUTER_ENV:-}"
+case ":$PATH:" in *":$NV_ROOT/bin:"*) ;; *) export PATH="$NV_ROOT/bin:$PATH" ;; esac
+unset NV_OUTER_ENV
+exec "${SHELL:-/bin/sh}" "$@"

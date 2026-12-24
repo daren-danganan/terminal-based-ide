@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Neovim IDE with sessions that you can leave and come back to, like tmux.
+#   nv [name]     attach to a session, or start it (default name: main)
+#   nv -l         list running sessions
+#   nv --update   update plugins and language tools
+#   nv --doctor   show which Java, Node and Python it uses
+# To end a session, run :qa inside it.
+set -euo pipefail
+
+self="$0"
+while [ -L "$self" ]; do # follow a link such as ~/bin/nv
+  link=$(readlink "$self")
+  case "$link" in /*) self="$link" ;; *) self="$(dirname "$self")/$link" ;; esac
+done
+root=$(cd "$(dirname "$self")" && pwd -P)
+export NV_ROOT="$root"
+die() { echo "nv: $*" >&2; exit 1; }
+
+# Neovim itself. It then runs lib/setup.lua, which fetches everything else.
+version=0.13.0
+if [ ! -x "$root/tools/nvim-$version/bin/nvim" ]; then
+  case "$(uname -s)-$(uname -m)" in
+    Darwin-arm64) os=macos-arm64 sum=e7370c530d093f0e3091fb49a0251f541bfa2dcadc09f39acc78521e0f011c47 ;;
+    Darwin-x86_64) os=macos-x86_64 sum=3762e9267659514fd361f3bed754be47ac28b416c4fa83098c88ff2a286eee79 ;;
+    Linux-x86_64) os=linux-x86_64 sum=c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0 ;;
+    *) die "$(uname -sm) is not supported" ;;
+  esac
+  echo "nv: downloading Neovim $version" >&2
+  mkdir -p "$root/cache" "$root/tools/nvim-$version"
+  file="$root/cache/nvim-$os.tar.gz"
+  curl -fsSL --retry 3 -o "$file" "https://github.com/neovim/neovim/releases/download/v$version/nvim-$os.tar.gz" ||
+    die "could not download Neovim"
+  if command -v sha256sum >/dev/null; then got=$(sha256sum "$file"); else got=$(shasum -a 256 "$file"); fi
+  [ "${got%% *}" = "$sum" ] || die "the Neovim download does not match its expected checksum"
+  tar -xzf "$file" --strip-components=1 -C "$root/tools/nvim-$version"
+fi
+ln -sfn "nvim-$version" "$root/tools/nvim"
+lib() { "$root/tools/nvim/bin/nvim" --clean -l "$root/lib/setup.lua" "$@"; }
+
+case "${1:-main}" in
+  -l) lib list; exit ;;
+  --update) lib update; exit ;;
+  --doctor) lib doctor; exit ;;
+  -* | *[!A-Za-z0-9_-]*) sed -n '2,7s/^# \{0,1\}//p' "$self"; exit 2 ;;
+esac
+[ -z "${NVIM:-}" ] || die "already inside Neovim; press Ctrl-\ w to switch sessions"
+lib ensure
+
+export NV_SESSION="${1:-main}"
+address=$(lib address "$NV_SESSION")
+if lib alive "$NV_SESSION"; then exec "$root/bin/nvim" --remote-ui --server "$address"; fi
+exec "$root/bin/nvim" --listen "$address" +NvShell
