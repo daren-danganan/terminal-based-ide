@@ -40,8 +40,9 @@ M.find, M.search = in_scratch("files"), in_scratch("grep")
 vim.api.nvim_create_autocmd({ "BufLeave", "FocusLost", "InsertLeave" }, {
   group = vim.api.nvim_create_augroup("scratch", { clear = true }),
   callback = function(ev)
+    local real = vim.uv.fs_realpath(dir) -- Neovim follows links in file names
     local file = vim.fs.normalize(vim.api.nvim_buf_get_name(ev.buf))
-    if vim.startswith(file, dir .. "/") and vim.bo[ev.buf].buftype == "" and vim.bo[ev.buf].modified then
+    if real and vim.startswith(file, vim.fs.normalize(real) .. "/") and vim.bo[ev.buf].buftype == "" and vim.bo[ev.buf].modified then
       vim.api.nvim_buf_call(ev.buf, function() vim.cmd("silent! update") end)
     end
   end,

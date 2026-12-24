@@ -18,10 +18,9 @@ if vim.fn.has("win32") == 0 and vim.fn.executable(wrapper) == 1 then
 end
 
 return {
-  { import = "lazyvim.plugins.extras.ai.claudecode" },
   {
     "coder/claudecode.nvim",
-    cond = wanted and installed, -- keeps its place in the shared lock file
+    cond = wanted and installed or vim.env.NV_SETUP ~= nil, -- setup downloads it anyway
     cmd = { "ClaudeCode" },
     opts = { terminal_cmd = command },
     keys = {

@@ -6,6 +6,7 @@
 /java*/
 /node*/
 /settings.lua
+/config/nvim/lazyvim.json
 /launcher/target/
 /bin/
 /nv

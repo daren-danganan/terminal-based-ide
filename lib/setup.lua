@@ -150,6 +150,17 @@ local downloads = {
       linux = "ff74eb4cbfedf13968cb04545b4626bbcd1c05bf976f7dbaa625cb5143ef44b7",
     },
   },
+  -- Java's language server, and Lombok support for it. Mason's copy of the
+  -- server points at a nightly build that Eclipse deletes; this one stays.
+  jdtls = {
+    url = "https://download.eclipse.org/jdtls/milestones/1.64.0/jdt-language-server-1.64.0-202612071418.tar.gz",
+    strip = 0, -- its checksum is published beside it
+  },
+  lombok = {
+    url = "https://repo1.maven.org/maven2/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar",
+    file = "lombok.jar",
+    sha256 = { [platform] = "85477a4655ebb2c074a9099cfb749be454449fee564d4282610df1b85f7c508b" },
+  },
   -- Windows only: Git when it is missing, and a compiler for syntax parsers.
   git = {
     url = GH .. "git-for-windows/git/releases/download/v2.56.1.windows.2/MinGit-2.56.1.2-64-bit.zip",
@@ -162,7 +173,8 @@ local downloads = {
   },
 }
 
-local function fetch(name)
+-- Downloads and unpacks one of the above. Returns what went wrong, if anything.
+local function try_fetch(name)
   local item, dir = downloads[name], root .. "/tools/" .. name
   local stamp = dir .. "/.source"
   if read(stamp) == item.url then return end
@@ -171,20 +183,27 @@ local function fetch(name)
   vim.fn.mkdir(root .. "/cache", "p")
   vim.fn.mkdir(dir, "p")
   local got = run({ "curl", "-fsSL", "--retry", "3", "-o", file, item.url })
-  if got.code ~= 0 then die("could not download " .. item.url .. "\n" .. got.stderr) end
-  if vim.fn.sha256(vim.fn.readblob(file)) ~= item.sha256[platform] then
-    die(name .. " does not match its expected checksum")
-  end
+  if got.code ~= 0 then return "could not download " .. item.url .. "\n" .. got.stderr end
+  local expected = item.sha256 and item.sha256[platform]
+    or run({ "curl", "-fsSL", "--retry", "3", item.url .. ".sha256" }).stdout:match("^%x+")
+  if vim.fn.sha256(vim.fn.readblob(file)) ~= expected then return name .. " does not match its expected checksum" end
   local unpack
-  if file:match("%.exe$") then -- a self-extracting archive
+  if item.file then
+    vim.uv.fs_copyfile(file, dir .. "/" .. item.file)
+    return write(stamp, item.url)
+  elseif file:match("%.exe$") then -- a self-extracting archive
     unpack = { file, "-y", "-o" .. dir:gsub("/", "\\") }
   else
     local tar = win and vim.env.SystemRoot .. "\\System32\\tar.exe" or "tar"
     unpack = { tar, "-xf", file, "--strip-components=" .. (item.strip or 1), "-C", dir }
   end
   got = run(unpack)
-  if got.code ~= 0 then die("could not unpack " .. file .. "\n" .. got.stderr) end
+  if got.code ~= 0 then return "could not unpack " .. file .. "\n" .. got.stderr end
   write(stamp, item.url)
+end
+local function fetch(name)
+  local problem = try_fetch(name)
+  if problem then die(problem) end
 end
 
 ---------------------------------------------------------------- Environment
@@ -205,7 +224,7 @@ local function find_tools()
   end
 
   local t = root .. "/tools/"
-  local first = { t .. "ripgrep", t .. "fd", t .. "lazygit", node, java .. "/bin" }
+  local first = { t .. "ripgrep", t .. "fd", t .. "lazygit", t .. "jdtls/bin", node, java .. "/bin" }
   local last = {}
   if not (python_ok("python3") or python_ok("python")) then
     fetch("python")
@@ -249,16 +268,26 @@ local function nvim(...)
 end
 
 local packages = {
-  "jdtls", "java-debug-adapter", "java-test", "vtsls", "js-debug-adapter", "angular-language-server",
+  "java-debug-adapter", "java-test", "vtsls", "js-debug-adapter", "angular-language-server",
   "eslint-lsp", "prettier", "pyright", "ruff", "debugpy", "json-lsp", "yaml-language-server",
   "lua-language-server", "stylua", "shfmt", "tree-sitter-cli",
 }
 local function install()
   say("downloading language tools (the longest step)")
-  nvim("+Lazy! load mason.nvim", "+MasonInstall --force " .. table.concat(packages, " "), "+qa")
-  local failed = {}
-  for _, name in ipairs(packages) do
-    if not is_file(root .. (win and "/data/nvim-data" or "/data/nvim") .. "/mason/packages/" .. name .. "/mason-receipt.json") then failed[#failed + 1] = name end
+  local installed = root .. (win and "/data/nvim-data" or "/data/nvim") .. "/mason/packages/"
+  local failed = packages
+  for _ = 1, 2 do -- once more for those that a slow network stopped
+    if #failed > 0 then
+      nvim("+Lazy! load mason.nvim", "+MasonInstall --force " .. table.concat(failed, " "), "+qa")
+      failed = vim.tbl_filter(function(name) return not is_file(installed .. name .. "/mason-receipt.json") end, failed)
+    end
+  end
+  for _, name in ipairs({ "jdtls", "lombok" }) do
+    local problem = try_fetch(name)
+    if problem then
+      failed[#failed + 1] = name
+      write(log, read(log) .. problem .. "\n")
+    end
   end
   if #failed > 0 then
     say("could not install: " .. table.concat(failed, ", ") .. "\n    details: " .. log .. "\n    to retry: nv --update")

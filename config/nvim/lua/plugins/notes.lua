@@ -8,7 +8,7 @@ if not found then
     vim.notify(vault and ("There is no vault at " .. vault)
       or 'To use Obsidian notes, put this in settings.lua beside nv:\nreturn { vault = "~/path/to/vault" }')
   end, { desc = "Find note" })
-  vault = "" -- `cond` below keeps the plugin in the shared lock file, unused
+  vault = ""
 end
 
 -- Use the folders and formats that the vault already sets in Obsidian.
@@ -32,7 +32,7 @@ return {
   {
     "obsidian-nvim/obsidian.nvim",
     version = "*",
-    cond = found,
+    cond = found or vim.env.NV_SETUP ~= nil, -- setup downloads it anyway
     event = { "BufReadPre " .. vault .. "/**.md", "BufNewFile " .. vault .. "/**.md" },
     cmd = "Obsidian",
     keys = {
@@ -72,6 +72,7 @@ return {
       picker = { name = "snacks.picker" },
       ui = { enabled = false }, -- render-markdown draws notes
       statusline = { enabled = false },
+      footer = { enabled = false },
     },
   },
   { "folke/which-key.nvim", opts = { spec = { { "<leader>o", group = "notes" } } } },

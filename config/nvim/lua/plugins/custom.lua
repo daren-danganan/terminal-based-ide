@@ -40,6 +40,7 @@ return {
     "neovim/nvim-lspconfig",
     opts = {
       servers = {
+        jdtls = { mason = false }, -- lib/setup.lua downloads it
         ["*"] = {
           keys = {
             { "<c-k>", false, mode = "i" },
@@ -49,6 +50,13 @@ return {
       },
     },
   },
+  {
+    "mfussenegger/nvim-jdtls",
+    opts = function(_, opts)
+      opts.cmd = { vim.fn.exepath("jdtls"), "--jvm-arg=-javaagent:" .. vim.env.NV_ROOT .. "/tools/lombok/lombok.jar" }
+    end,
+  },
+
   -- Side-by-side diffs, file history and three-way merges. Commits themselves
   -- are made in lazygit.
   {
