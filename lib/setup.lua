@@ -152,9 +152,11 @@ local downloads = {
   },
   -- Java's language server, and Lombok support for it. Mason's copy of the
   -- server points at a nightly build that Eclipse deletes; this one stays.
+  -- 1.61 is the last version that runs on Java 21. Later ones need Java 25.
   jdtls = {
-    url = "https://download.eclipse.org/jdtls/milestones/1.64.0/jdt-language-server-1.64.0-202612071418.tar.gz",
-    strip = 0, -- its checksum is published beside it
+    url = "https://download.eclipse.org/jdtls/milestones/1.61.0/jdt-language-server-1.61.0-202609031315.tar.gz",
+    strip = 0,
+    sha256 = { [platform] = "338e7e73d61836651ba2453919a0d34fa763eb4e7c03342092309bffb8934c64" },
   },
   lombok = {
     url = "https://repo1.maven.org/maven2/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar",
@@ -181,12 +183,13 @@ local function try_fetch(name)
   say("downloading " .. name)
   local file = root .. "/cache/" .. vim.fs.basename(item.url)
   vim.fn.mkdir(root .. "/cache", "p")
-  vim.fn.mkdir(dir, "p")
   local got = run({ "curl", "-fsSL", "--retry", "3", "-o", file, item.url })
   if got.code ~= 0 then return "could not download " .. item.url .. "\n" .. got.stderr end
-  local expected = item.sha256 and item.sha256[platform]
-    or run({ "curl", "-fsSL", "--retry", "3", item.url .. ".sha256" }).stdout:match("^%x+")
-  if vim.fn.sha256(vim.fn.readblob(file)) ~= expected then return name .. " does not match its expected checksum" end
+  if vim.fn.sha256(vim.fn.readblob(file)) ~= item.sha256[platform] then
+    return name .. " does not match its expected checksum"
+  end
+  vim.fn.delete(dir, "rf") -- an older version
+  vim.fn.mkdir(dir, "p")
   local unpack
   if item.file then
     vim.uv.fs_copyfile(file, dir .. "/" .. item.file)

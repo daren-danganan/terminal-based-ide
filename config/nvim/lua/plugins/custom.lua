@@ -75,6 +75,7 @@ return {
     "folke/snacks.nvim",
     keys = { { "<leader>.", false }, { "<leader>S", false } }, -- see config/scratch.lua
     opts = {
+      lazygit = { config = { disableStartupPopups = true } },
       picker = { sources = { explorer = { win = { list = { keys = { ["<c-j>"] = false, ["<c-k>"] = false } } } } } },
     },
   },
