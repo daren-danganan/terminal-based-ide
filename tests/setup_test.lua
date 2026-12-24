@@ -46,5 +46,6 @@ return function(T)
     T.write("java/pom.xml", "<project><modelVersion>4.0.0</modelVersion><groupId>d</groupId><artifactId>d</artifactId><version>1</version></project>")
     ide.call("nvim_command", "edit " .. T.write("java/src/main/java/A.java", 'class A { int x = "no"; }'))
     wait("a type error", function() return ide.lua("return #vim.diagnostic.get(0)") > 0 end, 60000)
+    eq(nil, vim.uv.fs_stat(T.tmp .. "/java/.project"), "Eclipse's own files in the project")
   end)
 end
