@@ -53,7 +53,11 @@ return {
   {
     "mfussenegger/nvim-jdtls",
     opts = function(_, opts)
-      opts.cmd = { vim.fn.exepath("jdtls"), "--jvm-arg=-javaagent:" .. vim.env.NV_ROOT .. "/tools/lombok/lombok.jar" }
+      opts.cmd = {
+        vim.fn.exepath("jdtls"),
+        "--jvm-arg=-javaagent:" .. vim.env.NV_ROOT .. "/tools/lombok/lombok.jar",
+        "--jvm-arg=-Djava.import.generatesMetadataFilesAtProjectRoot=false", -- no .project or .classpath
+      }
     end,
   },
 
