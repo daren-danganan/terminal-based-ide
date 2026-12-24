@@ -19,15 +19,17 @@ function T.wait(what, check, ms)
 end
 
 local running, count = {}, 0
--- Starts an IDE and attaches a screen to it. `opts.env` adds environment.
+-- Starts an IDE and attaches a screen to it. `opts.env` adds environment and
+-- `opts.settings` is the text of a settings.lua.
 function T.start(opts)
   opts = opts or {}
   count = count + 1
   local address = win and ([[\\.\pipe\nv-test-%d-%d]]):format(vim.uv.os_getpid(), count) or T.tmp .. "/" .. count .. ".sock"
   local env = vim.tbl_extend("force", vim.fn.environ(), {
-    NV_SCRATCH = T.tmp .. "/scratch", GIT_CONFIG_GLOBAL = T.tmp .. "/gitconfig",
+    NV_SETTINGS = T.tmp .. "/none.lua", NV_SCRATCH = T.tmp .. "/scratch", GIT_CONFIG_GLOBAL = T.tmp .. "/gitconfig",
   }, opts.env or {})
   env.NVIM = nil
+  if opts.settings then env.NV_SETTINGS = T.write("settings" .. count .. ".lua", opts.settings) end
   if not win then env.HOME = T.tmp .. "/home" end -- leave the real one alone
   local cmd = win and { "cmd.exe", "/d", "/c", "call", (root .. "/bin/nvim.cmd"):gsub("/", "\\") .. "" } or { root .. "/bin/nvim" }
   vim.list_extend(cmd, { "--headless", "--listen", address })
