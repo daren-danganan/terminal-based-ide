@@ -256,6 +256,7 @@ local function nvim(...)
   -- Without $NVIM, or flatten.nvim would hand the work to this process and wait.
   local env = vim.fn.environ()
   env.NVIM, env.NV_SETUP = nil, "1"
+  env.npm_config_cache, env.PIP_CACHE_DIR = root .. "/cache/npm", root .. "/cache/pip"
   local out = run(cmd, { env = env, clear_env = true, timeout = 30 * 60 * 1000 })
   write(log, read(log) .. out.stdout .. out.stderr .. "\n")
   return out.code == 0
@@ -285,7 +286,8 @@ end
 local commands = {}
 function commands.ensure()
   local stamp = root .. " " .. vim.version().major .. "." .. vim.version().minor .. "." .. vim.version().patch
-  if read(root .. "/state/installed") == stamp then
+  local first = read(root .. "/state/installed") ~= stamp
+  if not first then
     if not found() then find_tools() end
   else -- first start, a newer Neovim, or the folder has moved
     say("setting up in " .. root .. " (a few minutes, once)")
@@ -301,9 +303,10 @@ function commands.ensure()
   end
   local name = vim.env.NV_SESSION
   if name and sessions.valid(name) then sessions.register(name) end
+  return first
 end
 function commands.update()
-  commands.ensure()
+  if commands.ensure() then return end -- just installed, so already up to date
   say("updating plugins")
   if not nvim("+Lazy! sync", "+qa") then die("could not update plugins. Details: " .. log) end
   install()

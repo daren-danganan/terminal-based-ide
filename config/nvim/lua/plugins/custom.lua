@@ -21,6 +21,8 @@ return {
     },
   },
 
+  { "nvim-treesitter/nvim-treesitter", opts = { ensure_installed = { "css", "sql" } } },
+
   -- Free Ctrl-h/j/k/l for moving between panes everywhere.
   { "saghen/blink.cmp", opts = { keymap = { ["<C-k>"] = false } } },
   {

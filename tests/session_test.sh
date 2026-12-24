@@ -14,15 +14,19 @@ wait_for() { # description, command...
 shows() { screen | grep -q -- "$1"; }
 name="test$$"
 
+command -v tmux >/dev/null || { echo "skip  sessions: tmux is not installed"; exit 0; }
+home=$(mktemp -d /tmp/nvt-XXXXXX) # leave the real one alone
+echo "PS1='$ '" >"$home/.zshrc"
+export HOME="$home"
 unset NVIM NV_ROOT NV_SESSION
 t -f /dev/null new-session -d -x 140 -y 36 "bash --norc"
 sleep 1; t send-keys "'$root/nv' $name" Enter
 wait_for "a new session starts with a shell at its prompt" shows "TERMINAL"
 sleep 1
-t send-keys 'MARK=alive; cd /tmp' Enter
+t send-keys 'MARK=alive; cd /usr' Enter
 t send-keys 'C-\' v; sleep 1.5
 t send-keys 'pwd' Enter
-wait_for "a new pane starts in the same folder" shows '│/tmp'
+wait_for "a new pane starts in the same folder" shows '│/usr'
 t send-keys 'C-\' d
 wait_for "Ctrl+\\ d detaches" shows "Detached from"
 running() { "$root/nv" -l | grep -qx "$name"; }

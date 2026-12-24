@@ -4,7 +4,7 @@
 local root = vim.fs.normalize(vim.fn.getcwd())
 vim.env.NV_ROOT = root
 local win = vim.fn.has("win32") == 1
-local T = { root = root, win = win, tmp = vim.fs.normalize(vim.fn.tempname()) }
+local T = { root = root, win = win, tmp = win and vim.fs.normalize(vim.fn.tempname()) or "/tmp/nvt-" .. vim.uv.os_getpid() }
 vim.fn.mkdir(T.tmp, "p")
 
 function T.eq(want, got, what)
@@ -28,6 +28,7 @@ function T.start(opts)
     NV_SCRATCH = T.tmp .. "/scratch", GIT_CONFIG_GLOBAL = T.tmp .. "/gitconfig",
   }, opts.env or {})
   env.NVIM = nil
+  if not win then env.HOME = T.tmp .. "/home" end -- leave the real one alone
   local cmd = win and { "cmd.exe", "/d", "/c", "call", (root .. "/bin/nvim.cmd"):gsub("/", "\\") .. "" } or { root .. "/bin/nvim" }
   vim.list_extend(cmd, { "--headless", "--listen", address })
   vim.list_extend(cmd, opts.args or {})
@@ -62,6 +63,7 @@ function T.write(name, text)
   vim.fn.writefile(vim.split(text, "\n"), path)
   return path
 end
+T.write("home/.zshrc", "PS1='$ '") -- without one, zsh asks questions
 T.write("gitconfig", "[user]\nname = Test\nemail = test@example.com")
 
 local tests = {}
@@ -75,10 +77,12 @@ for _, test in ipairs(tests) do
   if not arg[1] or test.name:find(arg[1], 1, true) then
     local ok, problem = xpcall(test.run, debug.traceback)
     if not ok then failed = failed + 1 end
-    io.stdout:write((ok and "ok    " or "FAIL  ") .. test.name .. (ok and "" or "\n" .. problem) .. "\n")
+    local word = not ok and "FAIL  " or problem and "skip  " or "ok    " -- a skipped test returns why
+    io.stdout:write(word .. test.name .. (problem and "\n" .. problem or "") .. "\n")
     io.stdout:flush()
     T.stop_all()
   end
 end
 io.stdout:write(failed == 0 and "all passed\n" or failed .. " failed\n")
+vim.fn.delete(T.tmp, "rf")
 os.exit(failed == 0 and 0 or 1)
