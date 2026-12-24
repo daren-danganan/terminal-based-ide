@@ -253,7 +253,10 @@ local log = root .. "/state/setup.log"
 local function nvim(...)
   local cmd = win and { "cmd.exe", "/d", "/c", "call", (root:gsub("/", "\\")) .. "\\bin\\nvim.cmd" } or { root .. "/bin/nvim" }
   vim.list_extend(cmd, { "--headless", ... })
-  local out = run(cmd, { env = { NV_SETUP = "1" }, timeout = 30 * 60 * 1000 })
+  -- Without $NVIM, or flatten.nvim would hand the work to this process and wait.
+  local env = vim.fn.environ()
+  env.NVIM, env.NV_SETUP = nil, "1"
+  local out = run(cmd, { env = env, clear_env = true, timeout = 30 * 60 * 1000 })
   write(log, read(log) .. out.stdout .. out.stderr .. "\n")
   return out.code == 0
 end

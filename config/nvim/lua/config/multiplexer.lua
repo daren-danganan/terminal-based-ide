@@ -57,7 +57,12 @@ end
 
 local function go(direction, key)
   return function()
-    local floating = vim.api.nvim_win_get_config(0).relative ~= ""
+    local config = vim.api.nvim_win_get_config(0)
+    local floating = config.relative ~= ""
+    if config.relative == "win" and vim.api.nvim_win_get_config(config.win).relative == "" then
+      floating = false -- the sidebar: a list floating inside an ordinary pane
+      vim.api.nvim_set_current_win(config.win)
+    end
     local panes = vim.tbl_filter(function(win)
       return vim.api.nvim_win_get_config(win).relative == ""
     end, vim.api.nvim_tabpage_list_wins(0))

@@ -44,9 +44,9 @@ case "${1:-main}" in
   -* | *[!A-Za-z0-9_-]*) sed -n '2,7s/^# \{0,1\}//p' "$self"; exit 2 ;;
 esac
 [ -z "${NVIM:-}" ] || die "already inside Neovim; press Ctrl-\ w to switch sessions"
+export NV_SESSION="${1:-main}"
 lib ensure
 
-export NV_SESSION="${1:-main}"
 address=$(lib address "$NV_SESSION")
 if lib alive "$NV_SESSION"; then exec "$root/bin/nvim" --remote-ui --server "$address"; fi
 exec "$root/bin/nvim" --listen "$address" +NvShell
