@@ -1,9 +1,8 @@
--- Session names and addresses, shared by the launchers and the config.
+-- Session names and addresses, for switching inside Neovim. The
+-- launcher does the same in launcher/src/session.rs, so the two must agree.
 local M = {}
 local win = vim.fn.has("win32") == 1
 local dir = vim.env.NV_ROOT .. "/state/sessions"
-
-function M.valid(name) return name:match("^[%w_][%w_-]*$") ~= nil end
 
 function M.address(name)
   if win then return ([[\\.\pipe\nv-%s-%s]]):format(vim.env.USERNAME or "", name) end
@@ -17,12 +16,8 @@ function M.alive(name)
   return true
 end
 
--- Neovim can't list other sessions on Windows, so each leaves its name here.
-function M.register(name)
-  vim.fn.mkdir(dir, "p", tonumber("700", 8))
-  vim.fn.writefile({}, dir .. "/" .. name .. ".name")
-end
-
+-- Neovim can't list other sessions on Windows, so the launcher leaves each name
+-- in this folder.
 function M.list()
   local names = {}
   for file in vim.fs.dir(dir) do

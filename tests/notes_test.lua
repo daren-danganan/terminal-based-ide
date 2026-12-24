@@ -85,6 +85,7 @@ return function(T)
 
   test("without a vault, everything starts and Space o o says how to set one", function()
     local ide = T.start()
+    vim.wait(500) -- for the notification plugin to load
     ide.lua("_G.said = {} vim.notify = function(m) table.insert(_G.said, m) end")
     ide.keys("<Space>oo")
     wait("a message", function() return ide.lua("return _G.said[1] or ''"):find("vault", 1, true) end)

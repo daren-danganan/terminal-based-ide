@@ -64,6 +64,7 @@ return function(T)
 
   test("without Claude Code installed, Space a c says so", function()
     local ide = T.start({ settings = "return { claude = '/nowhere/claude' }" })
+    vim.wait(500) -- for the notification plugin to load
     ide.lua("_G.said = {} vim.notify = function(m) table.insert(_G.said, m) end")
     ide.keys("<Space>ac")
     wait("a message", function() return ide.lua("return _G.said[1] or ''"):find("Claude Code is not installed", 1, true) end)

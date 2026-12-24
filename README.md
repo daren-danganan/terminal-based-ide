@@ -10,7 +10,7 @@ You need:
 - Node 22.22.3+, 24.15+ or 26+
 - Git and a C compiler. On a Mac, `xcode-select --install`. On Windows, `nv` downloads both into the folder if needed.
 
-Then run `./nv`, or `nv.cmd` on Windows. The first start downloads everything else into this folder, about 700 MB. It installs nothing and needs no admin rights. To remove it, delete the folder. You can also unpack Java or Node into this folder instead of installing them.
+Then run `./nv`, or `nv` on Windows. The first start downloads everything else into this folder, about 700 MB. It installs nothing and needs no admin rights. To remove it, delete the folder. You can also unpack Java or Node into this folder instead of installing them.
 
 If something is missing or too old, `nv` says what. `nv --doctor` shows what it found. For icons, use a [Nerd Font](https://www.nerdfonts.com) in your terminal.
 
@@ -43,9 +43,15 @@ Notes are ordinary files in your vault, and the folders and formats for new note
 
 ## Upkeep
 
-Plugin versions are fixed in `config/nvim/lazy-lock.json` until you run `nv --update`. Neovim, ripgrep, fd and lazygit versions are fixed in `nv`, `nv.cmd` and `lib/setup.lua`.
+Plugin versions are fixed in `config/nvim/lazy-lock.json` until you run `nv --update`. Neovim, ripgrep, fd and lazygit versions are fixed in `launcher/src/download.rs` and `lib/setup.lua`.
 
-## Tests
+## Build and test
 
+`nv` itself is a small Rust program in `launcher`. The downloads include it, so you only need Rust to change it:
+
+    cargo build --release --manifest-path launcher/Cargo.toml
+    cp launcher/target/release/nv .
+
+    cargo test --manifest-path launcher/Cargo.toml
     tools/nvim/bin/nvim --clean -l tests/run.lua
     bash tests/session_test.sh     # needs tmux, as the test's terminal

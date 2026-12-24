@@ -31,7 +31,7 @@ function T.start(opts)
   env.NVIM = nil
   if opts.settings then env.NV_SETTINGS = T.write("settings" .. count .. ".lua", opts.settings) end
   if not win then env.HOME = T.tmp .. "/home" end -- leave the real one alone
-  local cmd = win and { "cmd.exe", "/d", "/c", "call", (root .. "/bin/nvim.cmd"):gsub("/", "\\") .. "" } or { root .. "/bin/nvim" }
+  local cmd = { root .. "/bin/nvim" .. (win and ".exe" or "") }
   vim.list_extend(cmd, { "--headless", "--listen", address })
   vim.list_extend(cmd, opts.args or {})
   local ide = { address = address }

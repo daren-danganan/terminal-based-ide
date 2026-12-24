@@ -2,31 +2,16 @@
 local M = {}
 local win = vim.fn.has("win32") == 1
 local root = vim.env.NV_ROOT
+local shell -- nv's own, which starts yours with your environment
 
-if root and not win and vim.fn.executable(root .. "/bin/shell") == 1 then
-  vim.o.shell = root .. "/bin/shell"
-end
-
--- Commit messages open here, whether Git runs in a shell or in lazygit.
 if root then
-  vim.env.GIT_EDITOR = "'" .. root:gsub("\\", "/") .. "/bin/nvim" .. (win and ".cmd" or "") .. "'"
-end
-
-local function windows_shell()
-  local env = vim.fn.environ()
-  for _, name in ipairs({ "PATH", "JAVA_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME" }) do
-    if root then
-      for key in pairs(env) do -- Windows ignores case: this may be "Path"
-        if key:upper() == name then env[key] = nil end
-      end
-      env[name] = vim.env["NV_OUTER_" .. name]
-    end
-  end
-  if root then
-    env.PATH = root .. "\\bin;" .. (env.PATH or "")
-  end
-  local program = vim.fn.executable("pwsh") == 1 and "pwsh" or "powershell"
-  return { program, "-NoLogo" }, env
+  root = vim.fs.normalize(root)
+  local exe = win and ".exe" or ""
+  if vim.fn.executable(root .. "/bin/shell" .. exe) == 1 then shell = root .. "/bin/shell" .. exe end
+  -- Neovim quotes commands for cmd.exe on Windows, so :! keeps using that there.
+  if shell and not win then vim.o.shell = shell end
+  -- Commit messages open here, whether Git runs in a shell or in lazygit.
+  vim.env.GIT_EDITOR = "'" .. root .. "/bin/nvim" .. exe .. "'"
 end
 
 -- The folder that the current shell is in, or Neovim's.
@@ -44,12 +29,7 @@ end
 function M.open(command)
   local dir = current_dir()
   vim.cmd(command)
-  if win then
-    local cmd, env = windows_shell()
-    vim.fn.jobstart(cmd, { term = true, cwd = dir, env = env, clear_env = true })
-  else
-    vim.fn.jobstart({ vim.o.shell }, { term = true, cwd = dir })
-  end
+  vim.fn.jobstart({ shell or vim.o.shell }, { term = true, cwd = dir })
 end
 
 vim.api.nvim_create_user_command("NvShell", function() M.open("enew") end, { desc = "Open a shell here" })

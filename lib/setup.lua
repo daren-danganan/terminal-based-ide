@@ -1,7 +1,6 @@
--- Run by the launchers with `nvim -l`. Finds Java and Node, and on the first
+-- Run by the launcher with `nvim -l`. Finds Java and Node, and on the first
 -- start downloads everything else into this folder.
 local root = vim.fs.normalize(vim.env.NV_ROOT)
-local sessions = dofile(root .. "/lib/sessions.lua")
 local uname = vim.uv.os_uname()
 local win = vim.fn.has("win32") == 1
 local mac = uname.sysname == "Darwin"
@@ -221,37 +220,24 @@ local function find_tools()
     last[#last + 1] = t .. "compiler/w64devkit/bin"
   end
 
-  if win then
-    local bs = function(path) return (path:gsub("/", "\\")) end
-    local join = function(list) return bs(table.concat(list, ";")) end
-    write(root .. "/state/env.cmd", table.concat({
-      ('set "JAVA_HOME=%s"'):format(bs(java)),
-      ('set "NV_NODE=%s"'):format(bs(node)),
-      ('set "PATH=%s;%%PATH%%;%s"'):format(join(first), join(last)),
-      ('set "NV_EXE=%s"'):format(bs(vim.v.progpath)),
-      "",
-    }, "\r\n"))
-  else
-    write(root .. "/state/env.sh", table.concat({
-      "export JAVA_HOME=" .. vim.fn.shellescape(java),
-      "export NV_NODE=" .. vim.fn.shellescape(node),
-      "export PATH=" .. vim.fn.shellescape(table.concat(first, ":")) .. ':"$PATH"',
-      "",
-    }, "\n"))
-  end
+  local native = function(path) return win and (path:gsub("/", "\\")) or path end
+  local lines = { "JAVA_HOME=" .. native(java) } -- the launcher reads these
+  for _, dir in ipairs(first) do lines[#lines + 1] = "FIRST=" .. native(dir) end
+  for _, dir in ipairs(last) do lines[#lines + 1] = "LAST=" .. native(dir) end
+  write(root .. "/state/env", table.concat(lines, "\n") .. "\n")
   write(root .. "/state/found.json", vim.json.encode({ java = java, node = node }))
   return java, node
 end
 
 local function found()
   local ok, saved = pcall(vim.json.decode, read(root .. "/state/found.json"))
-  return ok and is_file(saved.java .. "/bin/java" .. exe) and is_file(saved.node .. "/node" .. exe)
+  return ok and is_file(root .. "/state/env") and is_file(saved.java .. "/bin/java" .. exe) and is_file(saved.node .. "/node" .. exe)
 end
 
 ---------------------------------------------------- Plugins, language tools
 local log = root .. "/state/setup.log"
 local function nvim(...)
-  local cmd = win and { "cmd.exe", "/d", "/c", "call", (root:gsub("/", "\\")) .. "\\bin\\nvim.cmd" } or { root .. "/bin/nvim" }
+  local cmd = { root .. "/bin/nvim" .. exe }
   vim.list_extend(cmd, { "--headless", ... })
   -- Without $NVIM, or flatten.nvim would hand the work to this process and wait.
   local env = vim.fn.environ()
@@ -301,8 +287,6 @@ function commands.ensure()
     write(root .. "/state/installed", stamp)
     say("ready")
   end
-  local name = vim.env.NV_SESSION
-  if name and sessions.valid(name) then sessions.register(name) end
   return first
 end
 function commands.update()
@@ -319,13 +303,4 @@ function commands.doctor()
   print("Node    " .. node)
   print("Python  " .. (python_ok("python3") and which("python3") or python_ok("python") and which("python") or root .. "/tools/python"))
 end
-function commands.list()
-  for _, name in ipairs(sessions.list()) do print(name) end
-end
-function commands.address(name) io.stdout:write(sessions.address(name)) end
-function commands.alive(name) os.exit(sessions.alive(name or vim.env.NV_SESSION) and 0 or 1) end
-commands["check-name"] = function()
-  if not sessions.valid(vim.env.NV_SESSION or "") then die("use letters, digits, - and _ in a session name") end
-end
-
-commands[arg[1] or "ensure"](arg[2])
+commands[arg[1] or "ensure"]()
