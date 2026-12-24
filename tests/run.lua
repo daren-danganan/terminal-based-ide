@@ -1,5 +1,5 @@
 -- Behaviour tests. From the project folder, once `nv` has been set up:
---   tools/nvim/bin/nvim --clean -l tests/run.lua [part of a test name]
+--   tools/nvim-0.13.0/bin/nvim --clean -l tests/run.lua [part of a test name]
 -- Each test drives a real Neovim, started the way `nv` starts it.
 local root = vim.fs.normalize(vim.fn.getcwd())
 vim.env.NV_ROOT = root
@@ -46,6 +46,11 @@ function T.start(opts)
   function ide.keys(keys) ide.call("nvim_input", keys) end
   function ide.mode() return ide.call("nvim_get_mode").mode end
   function ide.text() return table.concat(ide.call("nvim_buf_get_lines", 0, 0, -1, false), "\n") end
+  function ide.shows(text) -- in any window, popups included
+    return ide.lua([[for _, w in ipairs(vim.api.nvim_list_wins()) do
+      if table.concat(vim.api.nvim_buf_get_lines(vim.api.nvim_win_get_buf(w), 0, -1, false), "\n"):find(..., 1, true) then return true end
+    end return false]], text)
+  end
   function ide.pane() return ide.lua("return vim.fn.winnr()") end
   ide.call("nvim_ui_attach", 140, 40, { rgb = true })
   T.wait("the config to load", function() return ide.lua("return package.loaded['config.vscode'] ~= nil") end)

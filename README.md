@@ -53,5 +53,5 @@ Plugin versions are fixed in `config/nvim/lazy-lock.json` until you run `nv --up
     cp launcher/target/release/nv .
 
     cargo test --manifest-path launcher/Cargo.toml
-    tools/nvim/bin/nvim --clean -l tests/run.lua
+    tools/nvim-0.13.0/bin/nvim --clean -l tests/run.lua
     bash tests/session_test.sh     # needs tmux, as the test's terminal
