@@ -61,6 +61,30 @@ Mac terminals that pass on `Cmd`, such as Ghostty and kitty, also accept it in p
 
 In lazygit, `?` lists the keys for the panel you are in.
 
+## Claude Code
+
+| Key | Does |
+|---|---|
+| `Space a c` | Open or hide Claude Code in a pane |
+| `Space a s` | Send the selected lines, or the file selected in the sidebar |
+| `Space a b` | Send this file |
+| `Space a a`, `Space a d` | Accept, reject the edit shown as a diff |
+| `Space a r` | Resume an earlier conversation |
+
+## Obsidian notes, from any project
+
+| Key | Does |
+|---|---|
+| `Space o o`, `Space o s` | Find a note, search inside notes |
+| `Space o n`, `Space o N` | New note, new note from a template |
+| `Space o d`, `Space o D` | Today's note, all daily notes |
+| `Enter` | Follow a link, list a tag, or tick a checkbox |
+| `[[` while typing | Link to a note |
+| `Space o b`, `Space o t` | Backlinks, tags |
+| `Space o p` | Insert a template |
+| `Space o r` | Rename a note and the links to it |
+| `Space o a` | Open in the Obsidian app |
+
 ## Scratch files: one set, in ~/scratch, for every project
 
 | Key | Does |

@@ -31,6 +31,9 @@ return {
 
   { "nvim-treesitter/nvim-treesitter", opts = { ensure_installed = { "css", "sql" } } },
 
+  -- Readable Markdown: headings, tables, checkboxes and code blocks.
+  { "MeanderingProgrammer/render-markdown.nvim", ft = "markdown", opts = {} },
+
   -- Free Ctrl-h/j/k/l for moving between panes everywhere.
   { "saghen/blink.cmp", opts = { keymap = { ["<C-k>"] = false } } },
   {

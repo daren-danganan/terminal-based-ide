@@ -25,6 +25,22 @@ If something is missing or too old, `nv` says what. `nv --doctor` shows what it 
 
 See [KEYS.md](KEYS.md) for shortcuts.
 
+## Settings for one computer
+
+These go in `settings.lua` beside `nv`. Git ignores it. Everything is optional:
+
+    return {
+      vault = "~/notes",      -- your Obsidian vault
+      scratch = "~/scratch",  -- where scratch files go
+      claude = true,          -- false switches Claude Code off, or give the path to `claude`
+    }
+
+Claude Code is a separate download, and you sign in to it yourself. This folder holds no keys or logins.
+
+## Obsidian
+
+Notes are ordinary files in your vault, and the folders and formats for new notes, daily notes and templates come from the vault's own settings. Saving a note never rewrites its properties. These still need the Obsidian app: Bases, Canvas, the graph, and templates that use Templater (`<% %>` is inserted as it is, not run).
+
 ## Upkeep
 
 Plugin versions are fixed in `config/nvim/lazy-lock.json` until you run `nv --update`. Neovim, ripgrep, fd and lazygit versions are fixed in `nv`, `nv.cmd` and `lib/setup.lua`.

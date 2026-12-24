@@ -1,7 +1,7 @@
 -- One set of scratch files, the same in every project. They are ordinary files
--- in ~/scratch. To use another folder, set NV_SCRATCH.
+-- in ~/scratch, or the folder that settings.lua names.
 local M = {}
-local dir = vim.fs.normalize(vim.env.NV_SCRATCH or "~/scratch")
+local dir = vim.fs.normalize(require("config.settings").scratch)
 
 local languages = {
   { "Python", "py" }, { "Java", "java" }, { "TypeScript", "ts" }, { "JavaScript", "js" }, { "SQL", "sql" },

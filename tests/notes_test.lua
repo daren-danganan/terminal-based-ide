@@ -87,6 +87,6 @@ return function(T)
     local ide = T.start()
     ide.lua("_G.said = {} vim.notify = function(m) table.insert(_G.said, m) end")
     ide.keys("<Space>oo")
-    wait("a message", function() return (ide.lua("return _G.said[1]") or ""):find("vault", 1, true) end)
+    wait("a message", function() return ide.lua("return _G.said[1] or ''"):find("vault", 1, true) end)
   end)
 end
