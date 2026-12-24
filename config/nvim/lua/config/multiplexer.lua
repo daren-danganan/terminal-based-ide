@@ -58,10 +58,14 @@ end
 local function go(direction, key)
   return function()
     local config = vim.api.nvim_win_get_config(0)
-    local floating = config.relative ~= ""
+    local floating, target = config.relative ~= "", nil
+    -- The sidebar is a list floating inside an ordinary pane: move from that pane.
     if config.relative == "win" and vim.api.nvim_win_get_config(config.win).relative == "" then
-      floating = false -- the sidebar: a list floating inside an ordinary pane
-      vim.api.nvim_set_current_win(config.win)
+      floating = false
+      if direction ~= "p" then
+        target = vim.api.nvim_win_call(config.win, function() return vim.fn.win_getid(vim.fn.winnr(direction)) end)
+        if target == config.win then return end
+      end
     end
     local panes = vim.tbl_filter(function(win)
       return vim.api.nvim_win_get_config(win).relative == ""
@@ -69,7 +73,11 @@ local function go(direction, key)
     -- Popups such as lazygit keep their own keys, and so does a lone pane.
     if floating or #panes < 2 then return send(key) end
     if vim.fn.mode() == "i" then vim.cmd.stopinsert() end
-    vim.cmd.wincmd(direction)
+    if target then
+      vim.api.nvim_set_current_win(target)
+    else
+      vim.cmd.wincmd(direction)
+    end
   end
 end
 for direction, label in pairs({ h = "left", j = "down", k = "up", l = "right" }) do

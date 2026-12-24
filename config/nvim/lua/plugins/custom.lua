@@ -11,7 +11,15 @@ return {
   { "willothy/flatten.nvim", lazy = false, priority = 1001, opts = { window = { open = "tab" } } },
 
   -- Always show open files along the top, as VS Code does.
-  { "akinsho/bufferline.nvim", opts = { options = { always_show_bufferline = true } } },
+  {
+    "akinsho/bufferline.nvim",
+    opts = {
+      options = {
+        always_show_bufferline = true,
+        custom_filter = function(buf) return vim.bo[buf].buftype ~= "terminal" and vim.api.nvim_buf_get_name(buf) ~= "" end,
+      },
+    },
+  },
 
   {
     "folke/which-key.nvim",
