@@ -10,6 +10,17 @@ You need:
 - Node 22.22.3+, 24.15+ or 26+
 - Git and a C compiler. On a Mac, `xcode-select --install`. On Windows, `nv` downloads both into the folder if needed.
 
+Download and unzip the one for your system:
+
+| System | Download | Tested |
+|---|---|---|
+| Mac, Apple silicon | [nv-mac-apple-silicon.zip](https://github.com/daren-danganan/terminal-based-ide/releases/latest/download/nv-mac-apple-silicon.zip) | macOS 27 |
+| Mac, Intel | [nv-mac-intel.zip](https://github.com/daren-danganan/terminal-based-ide/releases/latest/download/nv-mac-intel.zip) | Not yet |
+| Linux, x64 | [nv-linux-x64.zip](https://github.com/daren-danganan/terminal-based-ide/releases/latest/download/nv-linux-x64.zip) | Ubuntu 24.04 |
+| Windows, x64 | [nv-windows-x64.zip](https://github.com/daren-danganan/terminal-based-ide/releases/latest/download/nv-windows-x64.zip) | Not yet |
+
+A checkout of this repository doesn't include the `nv` program. Copy it in from a download, or build it (see below).
+
 Then run `./nv`, or `nv` on Windows. The first start downloads everything else into this folder, about 700 MB. It installs nothing and needs no admin rights. To remove it, delete the folder. You can also unpack Java or Node into this folder instead of installing them.
 
 If something is missing or too old, `nv` says what. `nv --doctor` shows what it found. For icons, use a [Nerd Font](https://www.nerdfonts.com) in your terminal.
