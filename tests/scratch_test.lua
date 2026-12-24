@@ -22,6 +22,16 @@ return function(T)
     wait("saved", function() return #vim.fn.readfile(dir .. "/auto.txt") == 2 end)
   end)
 
+  test("scratches save themselves in a linked folder", function()
+    if T.win then return "skipped: links need extra rights on Windows" end
+    T.write("real/auto.txt", "a")
+    vim.uv.fs_symlink(T.tmp .. "/real", T.tmp .. "/linked")
+    local ide = T.start({ env = { NV_SCRATCH = T.tmp .. "/linked" } })
+    ide.call("nvim_command", "edit " .. T.tmp .. "/linked/auto.txt")
+    ide.keys("ob<Esc>")
+    wait("saved", function() return #vim.fn.readfile(T.tmp .. "/real/auto.txt") == 2 end)
+  end)
+
   local function output(ide)
     return ide.lua([[for _, w in ipairs(vim.api.nvim_list_wins()) do local b = vim.api.nvim_win_get_buf(w)
       if vim.bo[b].buftype == "terminal" then return table.concat(vim.api.nvim_buf_get_lines(b, 0, -1, false), "\n") end end return ""]])

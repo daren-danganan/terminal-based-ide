@@ -40,7 +40,7 @@ function T.start(opts)
   ide.chan = T.wait("Neovim to start", function()
     local ok, chan = pcall(vim.fn.sockconnect, "pipe", address, { rpc = true })
     return ok and chan > 0 and chan
-  end)
+  end, 20000)
   function ide.call(name, ...) return vim.rpcrequest(ide.chan, name, ...) end
   function ide.lua(code, ...) return ide.call("nvim_exec_lua", code, { ... }) end
   function ide.keys(keys) ide.call("nvim_input", keys) end

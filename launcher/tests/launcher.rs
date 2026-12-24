@@ -9,11 +9,17 @@ use std::os::unix::net::UnixListener;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Mutex, MutexGuard};
 
-struct Folder(PathBuf);
+// One test at a time: a program that is still being copied for one test can't
+// be started while another test starts its own.
+static ONE: Mutex<()> = Mutex::new(());
+
+struct Folder(PathBuf, #[allow(dead_code)] MutexGuard<'static, ()>);
 
 impl Folder {
     fn new() -> Self {
+        let turn = ONE.lock().unwrap_or_else(|e| e.into_inner());
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
         let root = PathBuf::from(format!("/tmp/nvl {}-{n}", std::process::id())); // with a space
@@ -26,7 +32,7 @@ impl Folder {
         fs::write(&stub, "#!/bin/sh\n{ echo \"args:$*\"; env; echo end; } >> \"$NV_ROOT/calls\"\nexit ${STUB_EXIT:-0}\n").unwrap();
         fs::set_permissions(&stub, fs::Permissions::from_mode(0o755)).unwrap();
         fs::copy(env!("CARGO_BIN_EXE_nv"), root.join("nv")).unwrap();
-        Folder(root)
+        Folder(root, turn)
     }
     fn run(&self, program: &Path, args: &[&str], env: &[(&str, &str)]) -> Output {
         Command::new(program)

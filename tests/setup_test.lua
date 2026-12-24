@@ -19,6 +19,27 @@ return function(T)
     end)
   end
 
+  test("starts without warnings", function()
+    local ide = T.start()
+    vim.wait(1500)
+    eq({}, ide.lua([[return vim.tbl_map(function(n) return n.msg end, vim.tbl_filter(function(n)
+      return n.level == "warn" or n.level == "error" end, Snacks.notifier.get_history()))]]), "messages")
+  end)
+
+  test("setup downloads every plugin, so first use doesn't wait for one", function()
+    local ide = T.start({ env = { NV_SETUP = "1" } })
+    for _, name in ipairs({ "obsidian.nvim", "claudecode.nvim" }) do
+      eq(true, ide.lua("return require('lazy.core.config').plugins[...] ~= nil", name), name)
+    end
+  end)
+
+  test("java uses the language server and Lombok in this folder", function()
+    local ide = T.start()
+    local lombok = ide.lua("return LazyVim.opts('nvim-jdtls').cmd[2]"):match("^%-%-jvm%-arg=%-javaagent:(.*)$")
+    eq("file", (vim.uv.fs_stat(lombok or "") or {}).type, "Lombok at " .. tostring(lombok))
+    eq(false, ide.lua("return LazyVim.opts('nvim-lspconfig').servers.jdtls.mason"), "downloaded by Mason")
+  end)
+
   test("reports errors in java", function()
     local ide = T.start()
     if ide.lua("return vim.fn.executable('jdtls')") == 0 then return "skipped: jdtls could not be downloaded here" end
