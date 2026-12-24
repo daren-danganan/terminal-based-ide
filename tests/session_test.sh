@@ -16,6 +16,7 @@ name="test$$"
 
 command -v tmux >/dev/null || { echo "skip  sessions: tmux is not installed"; exit 0; }
 home=$(mktemp -d /tmp/nvt-XXXXXX) # leave the real one alone
+trap 'rm -rf "$home"' EXIT
 echo "PS1='$ '" >"$home/.zshrc"
 export HOME="$home"
 unset NVIM NV_ROOT NV_SESSION

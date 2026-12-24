@@ -6,6 +6,7 @@ vim.env.NV_ROOT = root
 local win = vim.fn.has("win32") == 1
 local T = { root = root, win = win, tmp = win and vim.fs.normalize(vim.fn.tempname()) or "/tmp/nvt-" .. vim.uv.os_getpid() }
 vim.fn.mkdir(T.tmp, "p")
+T.tmp = vim.fs.normalize(vim.uv.fs_realpath(T.tmp)) -- on a Mac, /tmp is a link
 
 function T.eq(want, got, what)
   if not vim.deep_equal(want, got) then
