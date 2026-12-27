@@ -26,11 +26,13 @@ local function current_dir()
   return dir or vim.fn.getcwd()
 end
 
-function M.open(command)
+function M.open(command, args)
   local dir = current_dir()
   vim.cmd(command)
-  vim.fn.jobstart({ shell or vim.o.shell }, { term = true, cwd = dir })
+  vim.fn.jobstart(vim.list_extend({ shell or vim.o.shell }, args or {}), { term = true, cwd = dir })
 end
 
-vim.api.nvim_create_user_command("NvShell", function() M.open("enew") end, { desc = "Open a shell here" })
+-- A new session starts with this one, under the turtle.
+local turtle = shell and not win and { "--run", "/bin/sh", vim.fn.stdpath("config") .. "/turtle.sh" } or nil
+vim.api.nvim_create_user_command("NvShell", function() M.open("enew", turtle) end, { desc = "Open a shell here" })
 return M
