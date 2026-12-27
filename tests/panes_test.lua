@@ -79,6 +79,7 @@ return function(T)
     eq(0, ide.lua("return vim.fn.exists(':NvGuide') == 2 and 0 or 1"), "command for the palette")
     ide.keys("<Space>h")
     wait("the guide", function() return ide.shows("# Your first 10 minutes") end)
+    eq(true, ide.lua("return vim.wo.wrap and vim.wo.linebreak"), "long lines wrap between words")
   end)
 
   test("the guide opens from a shell too, on top of the key list", function()
