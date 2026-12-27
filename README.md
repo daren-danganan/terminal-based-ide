@@ -38,6 +38,8 @@ If something is missing or too old, `nv` says what. `nv --doctor` shows what it 
 
 Inside it, `Ctrl+\ ?` shows every shortcut, and `F1` searches every command. [KEYS.md](KEYS.md) is the same list.
 
+New to it? [GUIDE.md](GUIDE.md) walks you through the first 10 minutes. `Space h` opens it inside.
+
 On a Mac, `bash launcher/mac-app.sh` makes `nv.app`, which opens `nv` in iTerm if you have it, or in Terminal. Keep it in this folder and drag it to the Dock.
 
 ## Settings for one computer

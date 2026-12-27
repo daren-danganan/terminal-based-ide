@@ -105,9 +105,11 @@ local function resize_mode()
   vim.api.nvim_echo({ { "" } }, false, {})
 end
 
-local function all_keys()
-  Snacks.win({ file = (vim.env.NV_ROOT or "") .. "/KEYS.md", width = 0.7, height = 0.9, border = "rounded", wo = { wrap = false, conceallevel = 2 } })
+local function page(name)
+  Snacks.win({ file = (vim.env.NV_ROOT or "") .. "/" .. name, width = 0.7, height = 0.9, border = "rounded", wo = { wrap = false, conceallevel = 2 } })
 end
+local function all_keys() page("KEYS.md") end
+local function guide() page("GUIDE.md") end
 
 -- Alt-1 to Alt-9 go to a tab, as in VS Code on Linux.
 for i = 1, 9 do
@@ -134,6 +136,8 @@ map("d", "<Cmd>detach<CR>", "Detach, leaving everything running")
 map("w", switch_session, "Switch session or SSH host")
 map("?", all_keys, "All keys")
 vim.keymap.set("n", "<leader>k", all_keys, { desc = "All keys" })
+vim.keymap.set("n", "<leader>h", guide, { desc = "Help: your first 10 minutes" })
+vim.api.nvim_create_user_command("NvGuide", guide, { desc = "Help: your first 10 minutes" })
 map("[", "<C-\\><C-n>", "Scroll and copy with Vim keys")
 vim.keymap.set("t", "<C-\\><C-n>", "<C-\\><C-n>", { desc = "Normal mode" })
 for _, letter in ipairs({ "h", "j", "k", "l" }) do

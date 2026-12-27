@@ -129,7 +129,7 @@ fn help_works_before_setup_and_starts_nothing() {
         let out = f.nv(&[word]);
         let text = String::from_utf8_lossy(&out.stdout).into_owned();
         assert_eq!(out.status.code(), Some(0), "{word}");
-        for part in ["nv --update", "Ctrl+\\ d", "Space k", &format!("{}/KEYS.md", f.0.display())] {
+        for part in ["nv --update", "Ctrl+\\ d", "Space k", "Space h", &format!("{}/GUIDE.md", f.0.display()), &format!("{}/KEYS.md", f.0.display())] {
             assert!(text.contains(part), "{word}: no {part:?} in:\n{text}");
         }
     }

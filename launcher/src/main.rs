@@ -25,6 +25,7 @@ const FIRST_KEYS: &str = "\
 First keys:
   Ctrl+\\ ?             all keys, from anywhere, shells included
   Space k              the same, from a file
+  Space h              a guide to your first 10 minutes
   F1                   search every command
   Ctrl+p               go to a file
   Ctrl+h j k l         move between panes
@@ -75,7 +76,7 @@ fn launcher(root: &Path, args: &[OsString]) -> Result<i32> {
     let sessions = session::Sessions::new(root);
     match arg {
         "--help" | "-h" | "help" => {
-            println!("{USAGE}\n\n{FIRST_KEYS}\n\nEvery key: {}", root.join("KEYS.md").display());
+            println!("{USAGE}\n\n{FIRST_KEYS}\n\nGuide:     {}\nEvery key: {}", root.join("GUIDE.md").display(), root.join("KEYS.md").display());
             return Ok(0);
         }
         "-l" => {
