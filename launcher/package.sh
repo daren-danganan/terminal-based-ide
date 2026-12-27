@@ -11,6 +11,8 @@ for target in "windows-x64 x86_64-pc-windows-gnu nv.exe" "linux-x64 x86_64-unkno
 import subprocess, sys, zipfile
 system, binary, name = sys.argv[1:]
 files = subprocess.check_output(["git", "ls-files", "config", "lib", "tests", "README.md", "GUIDE.md", "KEYS.md", ".gitignore"], text=True)
+if system.startswith("mac"):
+    files += "launcher/mac-app.sh launcher/nv.icns\n"
 with zipfile.ZipFile(f"dist/nv-{system}.zip", "w", zipfile.ZIP_DEFLATED) as z:
     for file in files.split():
         z.write(file, "nv/" + file)
