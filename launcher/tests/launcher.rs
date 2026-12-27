@@ -123,6 +123,21 @@ fn refuses_odd_names_and_nesting() {
 }
 
 #[test]
+fn help_works_before_setup_and_starts_nothing() {
+    let f = Folder::new();
+    for word in ["--help", "-h", "help"] {
+        let out = f.nv(&[word]);
+        let text = String::from_utf8_lossy(&out.stdout).into_owned();
+        assert_eq!(out.status.code(), Some(0), "{word}");
+        for part in ["nv --update", "Ctrl+\\ d", "Space k", &format!("{}/KEYS.md", f.0.display())] {
+            assert!(text.contains(part), "{word}: no {part:?} in:\n{text}");
+        }
+    }
+    assert!(f.calls().is_empty());
+    assert!(!f.0.join("bin").exists());
+}
+
+#[test]
 fn passes_update_and_doctor_to_setup() {
     let f = Folder::new();
     f.nv(&["--update"]);
