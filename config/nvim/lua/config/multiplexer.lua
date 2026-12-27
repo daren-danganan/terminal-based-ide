@@ -106,7 +106,7 @@ local function resize_mode()
 end
 
 local function page(name)
-  Snacks.win({ file = (vim.env.NV_ROOT or "") .. "/" .. name, width = 0.7, height = 0.9, border = "rounded", wo = { wrap = false, conceallevel = 2 } })
+  Snacks.win({ file = (vim.env.NV_ROOT or "") .. "/" .. name, width = 0.7, height = 0.9, border = "rounded", wo = { wrap = true, linebreak = true, conceallevel = 2 } })
 end
 local function all_keys() page("KEYS.md") end
 local function guide() page("GUIDE.md") end
