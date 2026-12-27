@@ -33,8 +33,10 @@ If something is missing or too old, `nv` says what. `nv --doctor` shows what it 
 | `nv work` | The same, for a session called `work` |
 | `nv -l` | List running sessions |
 | `nv --update` | Update plugins and language tools |
+| `nv --doctor` | Show which Java, Node and Python it uses |
+| `nv --help` | Show these commands and the first keys to know |
 
-See [KEYS.md](KEYS.md) for shortcuts.
+Inside it, `Ctrl+\ ?` shows every shortcut, and `F1` searches every command. [KEYS.md](KEYS.md) is the same list.
 
 On a Mac, `bash launcher/mac-app.sh` makes `nv.app`, which opens `nv` in iTerm if you have it, or in Terminal. Keep it in this folder and drag it to the Dock.
 

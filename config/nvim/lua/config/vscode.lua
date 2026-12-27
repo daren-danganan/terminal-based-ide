@@ -75,7 +75,3 @@ map("n", "<F9>", dap("toggle_breakpoint"), "Breakpoint")
 map("n", "<F10>", dap("step_over"), "Step over")
 map("n", "<F11>", dap("step_into"), "Step into")
 map("n", "<S-F11>", dap("step_out"), "Step out")
-
-map("n", "<leader>k", function()
-  Snacks.win({ file = (vim.env.NV_ROOT or "") .. "/KEYS.md", width = 0.7, height = 0.9, border = "rounded", wo = { wrap = false, conceallevel = 2 } })
-end, "Key list")

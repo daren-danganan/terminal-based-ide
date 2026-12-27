@@ -1,6 +1,6 @@
 # Keys
 
-`Space` waits and shows what you can press next. `Space k` opens this page, and `F1` searches every command.
+`Space` waits and shows what you can press next. `Space k` opens this page and `q` closes it. In a shell, use `Ctrl+\ ?`. `F1` searches every command.
 
 ## Panes, tabs and sessions: the same in files, the sidebar and shells
 
