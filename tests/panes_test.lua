@@ -74,6 +74,13 @@ return function(T)
     eq("terminal", ide.lua("return vim.bo.buftype"), "focus")
   end)
 
+  test("Space h opens the guide", function()
+    local ide = T.start()
+    eq(0, ide.lua("return vim.fn.exists(':NvGuide') == 2 and 0 or 1"), "command for the palette")
+    ide.keys("<Space>h")
+    wait("the guide", function() return ide.shows("# Your first 10 minutes") end)
+  end)
+
   test("resize mode repeats until another key", function()
     local ide = T.start()
     ide.call("nvim_command", "vnew")
