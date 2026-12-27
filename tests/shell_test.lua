@@ -18,4 +18,13 @@ return function(T)
       return ide.lua("return vim.fn.expand('%:t')") == "inner.txt" and #ide.call("nvim_list_tabpages") == 2
     end)
   end)
+
+  test("a new session greets you with the turtle, and other shells don't", function()
+    if T.win then return "not on Windows" end
+    local ide = T.start({ args = { "+NvShell" } })
+    wait("the turtle above a prompt", function() return ide.text():find("▀▀▀\n\n%S") end)
+    ide.lua("require('config.shell').open('vnew')")
+    wait("a second shell", function() return ide.text():find("%S") end)
+    eq(nil, ide.text():find("▀▀▀", 1, true), "turtle in the second shell")
+  end)
 end
