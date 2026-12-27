@@ -25,6 +25,8 @@ If something is missing or too old, `nv` says what. `nv --doctor` shows what it 
 
 See [KEYS.md](KEYS.md) for shortcuts.
 
+On a Mac, `bash launcher/mac-app.sh` makes `nv.app`, which opens `nv` in iTerm if you have it, or in Terminal. Keep it in this folder and drag it to the Dock.
+
 ## Settings for one computer
 
 These go in `settings.lua` beside `nv`. Git ignores it. Everything is optional:
